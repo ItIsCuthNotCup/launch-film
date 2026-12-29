@@ -1,0 +1,4 @@
+interface:
+  display_name: "Launch Film"
+  short_description: "Turn a real product demo into a launch video"
+  default_prompt: "Use $launch-film to find one surprising change in this product, make a short launch video, and verify the exported film."

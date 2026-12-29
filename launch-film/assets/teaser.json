@@ -1,0 +1,11 @@
+{
+  "before": {"title": "One spreadsheet.", "value": "$48,000", "source": "Budget / D10"},
+  "after": {"title": "Two totals.", "value": "$84,000", "source": "Overrides / D10"},
+  "tag": "DEMO",
+  "question": "Which is right?",
+  "product": "Uncover Anything",
+  "action": "Try the skill on GitHub",
+  "paper": "#F6F3E9",
+  "ink": "#171712",
+  "accent": "#FA542A"
+}
