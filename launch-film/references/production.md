@@ -65,4 +65,6 @@ python3 scripts/check_cut.py ../film-test/teaser.mp4 --at 0,.6,.9,1.4,2.1,2.7,3.
   --out ../film-test/frames.jpg --report ../film-test/check.json
 ```
 
+To see both sides of an edit, add `--cuts 1.4,2.1,2.7 --cut-out ../film-test/cuts.jpg`. Times are seconds from the first displayed frame. The middle image is the first frame at or after each cue. The outside images are its immediate neighbors. The JSON report records their actual times in `cut_times`. A cue without both neighbors fails the check and the strip is withheld. Use `--at 0` for the opening frame. The checker only samples the cuts you specify.
+
 For a finished mix add `--require-audio`. The checker decodes timestamped video frames, samples the first frame at or after each requested cue and includes the last frame. It reports unreachable cue times, measured video duration, audio stream count and normalized decoded sample peak. Size mismatch, a duration error exceeding one average frame, a decoding error or missing or silent required audio causes a nonzero exit. A sample peak does not measure perceived loudness or true peak. Review sync, transitions, flashing, captions, contrast, claims, spelling and the final destination yourself. State which checks actually ran.

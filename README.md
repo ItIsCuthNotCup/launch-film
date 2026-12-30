@@ -24,6 +24,8 @@ Or [download the repository](https://github.com/ItIsCuthNotCup/launch-film/archi
 
 > Use $launch-film to recut this for someone watching on mute. Keep the existing logo, voice and launch date. Show the problem in the opening frame. Give the result time to land. Export the new cut and explain what you changed.
 
+**Making a concept film?** Try the [30-second pendulum example](launch-film/references/concept-films.md) and browse [126 OpenAI and Anthropic video references](launch-film/references/launch-references.csv). The guide walks through the original brief, the timing of two prompts, the physical animation and the final chord.
+
 ## See how the films work
 
 | Film | Decision you can reuse |
@@ -48,5 +50,7 @@ python3 launch-film/scripts/check_cut.py teaser.mp4 --at 0,.5,1.3,2,3,4 \
 ```
 
 Edit `brief.json` with your own words, colors and two values. Choose a fresh output name on each run. The example renders 150 frames of silent H.264 video. You can also use `--size 1920x1080` or `--size 1080x1920`. The agent builds longer edits in your project's production tools. Add `--require-audio` to check a finished film with sound. These scripts operate on local files and never post anything.
+
+For a closer look at an edit, add `--cuts 1.3,2,3 --cut-out cuts.jpg` to the checker. Each row shows three consecutive frames around a cue, labeled with the actual presentation times.
 
 Created by [Jacob Cuthbertson](https://x.com/ItsCuthulhu). The linked films, recordings and third-party source material remain with their respective owners.

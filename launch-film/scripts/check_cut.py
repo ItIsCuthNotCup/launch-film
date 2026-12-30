@@ -39,6 +39,8 @@ def main():
     p.add_argument("--expect-size", help="Expected frame size, for example 1920x1080")
     p.add_argument("--require-audio", action="store_true")
     p.add_argument("--report", type=Path, help="Write a JSON technical report")
+    p.add_argument("--cuts", help="Comma-separated cut times in seconds")
+    p.add_argument("--cut-out", type=Path, help="Write before, on and after frames for each requested cut")
     args = p.parse_args()
     try:
         times = sorted(set(float(x) for x in args.at.split(",") if x.strip()))
@@ -52,6 +54,18 @@ def main():
         p.error("Times must be finite, nonnegative seconds")
     if args.expect_seconds is not None and (not math.isfinite(args.expect_seconds) or args.expect_seconds <= 0):
         p.error("--expect-seconds must be finite and positive")
+    if (args.cuts is None) != (args.cut_out is None):
+        p.error("--cuts and --cut-out must be supplied together")
+    cuts = []
+    if args.cuts is not None:
+        try:
+            cuts = sorted(set(float(x) for x in args.cuts.split(",")))
+            if not cuts or any(not math.isfinite(t) or t < 0 for t in cuts):
+                raise ValueError()
+        except ValueError:
+            p.error("--cuts must be comma-separated finite nonnegative seconds")
+        if args.cut_out.exists() or args.cut_out.resolve() == args.out.resolve() or (args.report and args.cut_out.resolve() == args.report.resolve()):
+            p.error("Choose a new, distinct --cut-out path")
     expected_size = None
     if args.expect_size:
         try:
@@ -64,6 +78,7 @@ def main():
 
     report = {"file": args.file.name, "failures": []}
     frames = []
+    cut_cues = {cut: [None, None, None] for cut in cuts}
     try:
         with av.open(str(args.file)) as clip:
             if not clip.streams.video:
@@ -93,6 +108,19 @@ def main():
                     frames.append((t, tile(frame)))
                     while pending and t + 1e-6 >= pending[0]:
                         pending.pop(0)
+                if cuts:
+                    cue_image = None
+                    for cut, cues in cut_cues.items():
+                        if t + 1e-6 < cut or cues[2] is not None:
+                            continue
+                        if cue_image is None:
+                            cue_image = tile(frame)
+                        if cues[1] is None:
+                            if last is not None:
+                                cues[0] = (last.time - first, tile(last))
+                            cues[1] = (t, cue_image)
+                        else:
+                            cues[2] = (t, cue_image)
                 if last is not None:
                     last_interval = frame.time - last.time
                     if last_interval <= 0:
@@ -110,6 +138,11 @@ def main():
                           frame_duration_seconds=(float(stream.average_rate.denominator / stream.average_rate.numerator)
                                                   if stream.average_rate else None),
                           unreached_times=pending)
+            report["cut_times"] = {}
+            for cut, cues in cut_cues.items():
+                if any(cue is None for cue in cues):
+                    report["failures"].append(f"Cut {cut:g}s lacks three surrounding timestamped frames")
+                report["cut_times"][str(cut)] = [cue[0] if cue else None for cue in cues]
     except Exception as exc:
         report["failures"].append("Video decode failed: " + str(exc))
 
@@ -144,6 +177,17 @@ def main():
             board.paste(tile_image, (x + (360 - tile_image.width) // 2, y))
             draw.text((x, y + height + 3), f"{t:.3f} s", fill="white")
         board.save(args.out, quality=95)
+    if args.cut_out and all(all(cue is not None for cue in cues) for cues in cut_cues.values()):
+        rows = len(cuts)
+        strip = Image.new("RGB", (3 * 368, rows * (height + 34)), "#222222")
+        draw = ImageDraw.Draw(strip)
+        for row, cut in enumerate(cuts):
+            for col, (cue_time, cue_image) in enumerate(cut_cues[cut]):
+                x, y = col * 368 + 4, row * (height + 34) + 4
+                strip.paste(cue_image, (x + (360 - cue_image.width) // 2, y))
+                draw.text((x, y + height + 3), f"{('before','at/after','next')[col]} {cue_time:.6f}s | cut {cut:g}s", fill="white")
+        args.cut_out.parent.mkdir(parents=True, exist_ok=True)
+        strip.save(args.cut_out, quality=95)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         with args.report.open("x", encoding="utf-8") as f:

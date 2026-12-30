@@ -1,6 +1,6 @@
 ---
 name: launch-film
-description: Make or recut product launch videos, software demos and short teasers from a repo, recording, screenshots or product brief. Use for story, motion design, sound, captions, rendering and final export checks, especially for social launches.
+description: Make or recut product launch videos, software demos, independent concept films and short teasers from a repo, recording, screenshots or product brief. Use for story, motion design, sound, captions, rendering and final export checks, especially for social launches.
 ---
 
 # Launch Film
@@ -22,6 +22,7 @@ Read [the real cuts](references/cuts.md) for shot timings and production decisio
 | --- | --- |
 | Five-second teaser | Show two states in the same place, withhold the explanation, hold name and date or action. Use the [editable starter](references/production.md#render-a-five-second-comparison) when it fits. |
 | Short product demo | Make one problem visible, run one action, compare the result and give one way to try it. |
+| Concept film | Start with one physical subject and give it two observable changes. Label staged output. See the [30-second example and 126 reference posts](references/concept-films.md). |
 | Human story | Open on a specific question or experience. Connect it to a concrete product action before expanding to the wider toolkit. |
 | Investigation | Teach a rule the audience can check by eye. Run the product. Show the same rule applied to the result, test a plausible objection and state what remains uncertain. |
 | Recut or breakdown | Keep a timecoded before/after log. In a breakdown, show the edit inside a clock or timeline so viewers can follow each decision. |
@@ -45,6 +46,8 @@ python3 scripts/check_cut.py film.mp4 --at 0,.5,1,3,6,10,14,19,22 \
   --expect-size 1080x1080 --expect-seconds 24 --require-audio \
   --out review.jpg --report review.json
 ```
+
+For a cut or a precise music cue, add `--cuts 3.125,6,14.5 --cut-out cuts.jpg` with the actual times. Each row shows the previous frame, the first frame on or after the cue and the next frame. Look for a stray flash, a jump in position or a title that disappears early.
 
 Inspect the strip and watch the intervening action with sound. Check legibility, factual accuracy, clipping, captions, privacy and rights. Ask a fresh viewer what changed, how the product helped and what they would do next. Recut where their account diverges. Report any review you could not perform.
 
